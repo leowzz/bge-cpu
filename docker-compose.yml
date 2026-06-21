@@ -2,6 +2,7 @@ services:
   bge-m3:
     image: michaelf34/infinity:latest-cpu
     container_name: bge-m3-infinity
+    cpus: ${CPU_LIMIT:-2.0}
     ports:
       - "7997:7997"
     volumes:
@@ -9,8 +10,12 @@ services:
       - ./models/bge-m3:/models/bge-m3:ro
     environment:
       DO_NOT_TRACK: "1"
-      OMP_NUM_THREADS: "4"
+      OMP_NUM_THREADS: "${CPU_THREADS:-2}"
+      OMP_THREAD_LIMIT: "${CPU_THREADS:-2}"
       OMP_WAIT_POLICY: "PASSIVE"
+      OPENBLAS_NUM_THREADS: "${CPU_THREADS:-2}"
+      MKL_NUM_THREADS: "${CPU_THREADS:-2}"
+      NUMEXPR_NUM_THREADS: "${CPU_THREADS:-2}"
       TOKENIZERS_PARALLELISM: "false"
       MALLOC_ARENA_MAX: "2"
     command:
@@ -26,4 +31,4 @@ services:
       - "1"
       - --port
       - "7997"
-    restart: unless-stopped
+    restart: "no"
