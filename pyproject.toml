@@ -1,0 +1,10 @@
+[project]
+name = "bge-cpu"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx[socks]>=0.28.1",
+    "huggingface-hub[cli]>=1.20.1",
+]

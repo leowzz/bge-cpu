@@ -1,0 +1,29 @@
+services:
+  bge-m3:
+    image: michaelf34/infinity:latest-cpu
+    container_name: bge-m3-infinity
+    ports:
+      - "7997:7997"
+    volumes:
+      - ./data:/app/.cache
+      - ./models/bge-m3:/models/bge-m3:ro
+    environment:
+      DO_NOT_TRACK: "1"
+      OMP_NUM_THREADS: "4"
+      OMP_WAIT_POLICY: "PASSIVE"
+      TOKENIZERS_PARALLELISM: "false"
+      MALLOC_ARENA_MAX: "2"
+    command:
+      - v2
+      - --model-id
+      - /models/bge-m3
+      - --engine
+      - optimum
+      - --device
+      - cpu
+      - --no-model-warmup
+      - --batch-size
+      - "1"
+      - --port
+      - "7997"
+    restart: unless-stopped
