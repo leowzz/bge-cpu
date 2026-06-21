@@ -4,6 +4,8 @@
 
 默认关闭自动重启；如果模型启动失败，不会进入反复拉起的高 CPU 循环。
 
+当前默认使用 `torch` 引擎，避免 `optimum` 在 CPU 上首次启动时触发重 ONNX 优化。
+
 ## 当前默认限制
 
 - `CPU_LIMIT=2.0`
@@ -59,17 +61,14 @@ docker compose config
 docker stats bge-m3-infinity
 ```
 
-## 关于你看到的 ONNX 优化日志
+## 引擎说明
 
-第一次用 `optimum` + CPU 启动时，Infinity 会对 ONNX 模型做一次优化，日志里会看到：
+当前配置使用 `torch`：
 
-- `Optimizing model`
-- `Serializing optimized model`
-- `Fused SkipLayerNormalization`
+- 启动路径更直接，不依赖 ONNX 首次图优化
+- 更适合你现在这个“先压住 CPU、避免重启风暴”的目标
 
-这些本身不是报错，但启动阶段 CPU 会明显升高，而且可能持续几十秒到几分钟。
-
-如果启动失败，当前配置不会自动重启容器，避免反复拉起把 CPU 持续打满。
+如果以后要切回 `optimum`，需要把 [docker-compose.yml](/home/leo/work/bge-cpu/docker-compose.yml:1) 里的 `--engine torch` 改回 `--engine optimum`。
 
 ## 下载模型
 
@@ -79,6 +78,5 @@ uv run hf download BAAI/bge-m3 \
     --include "*.json" \
     --include "*.txt" \
     --include "*.model" \
-    --include "onnx/model.onnx" \
-    --include "onnx/model.onnx_data"
+    --include "*.safetensors"
 ```

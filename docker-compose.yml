@@ -23,7 +23,7 @@ services:
       - --model-id
       - /models/bge-m3
       - --engine
-      - optimum
+      - torch
       - --device
       - cpu
       - --no-model-warmup
